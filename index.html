@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benjamin Watson | Web Developer Portfolio</title>
+  <meta name="description" content="Portfolio of Benjamin Watson: a hobbies site, a Pokémon finder built on a live API, and a game library app.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#projects">Skip to projects</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top">Benjamin Watson</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <h1>I build small, clear web projects.</h1>
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="lead">I'm Benjamin Watson. Below are three projects that show my work with HTML, CSS, JavaScript, and public APIs.</p>
+      <a class="btn" href="#projects">See my projects</a>
+    </section>
+
+    <section id="projects" class="wrap">
+      <h2>Projects</h2>
+      <div class="grid">
+
+        <article class="card" style="--accent:#1b4d2e">
+          <div class="thumb">
+            <img src="projects/bens-corner/deadlock.jpg" alt="Deadlock profile screenshot">
+            <img src="projects/bens-corner/terraria.jpg" alt="Terraria cover art">
+            <img src="projects/bens-corner/asoiaf.jpg" alt="A Game of Thrones book cover">
+          </div>
+          <div class="card-body">
+            <h3>Ben's Corner</h3>
+            <p>A responsive personal site about my games, books, and hobbies, with a hero section and a card grid that reflows from three columns to one.</p>
+            <ul class="tags"><li>HTML</li><li>CSS Grid</li><li>Flexbox</li><li>Responsive</li></ul>
+            <div class="links">
+              <a href="projects/bens-corner/">View live site</a>
+              <a href="https://github.com/parkerxdwatson/portfolio/tree/main/projects/bens-corner">View code</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" style="--accent:#e4572e">
+          <div class="thumb" style="background:linear-gradient(135deg,#14213d,#e4572e)"><span aria-hidden="true">⚡</span></div>
+          <div class="card-body">
+            <h3>Pokémon Finder</h3>
+            <p>Search the first 151 Pokémon by name or type, open a stats popup, or roll a random one. Live data from PokéAPI, cached in localStorage.</p>
+            <ul class="tags"><li>JavaScript</li><li>REST API</li><li>async/await</li><li>localStorage</li></ul>
+            <div class="links">
+              <a href="projects/pokedex/">View live site</a>
+              <a href="https://github.com/parkerxdwatson/portfolio/tree/main/projects/pokedex">View code</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" style="--accent:#6f42c1">
+          <div class="thumb" style="background:linear-gradient(135deg,#1b1b22,#6f42c1)"><span aria-hidden="true">🎮</span></div>
+          <div class="card-body">
+            <h3>Game Library</h3>
+            <p>A multi-page app with hash routing, genre filters, a wishlist, and a validated suggestion form. Built from reusable components and a small state store.</p>
+            <ul class="tags"><li>JavaScript</li><li>Bootstrap 5</li><li>Components</li><li>State management</li></ul>
+            <div class="links">
+              <a href="projects/game-library/">View live site</a>
+              <a href="https://github.com/parkerxdwatson/portfolio/tree/main/projects/game-library">View code</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="about" class="wrap narrow">
+      <h2>About me</h2>
+      <p>I enjoy turning a plain idea into something people can click through and use. Outside of code I play Deadlock and Terraria, read epic fantasy like A Song of Ice and Fire, cook, and work out. I can also solve a Rubik's cube in under a minute.</p>
+      <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Bootstrap</li><li>REST APIs</li><li>Git and GitHub</li></ul>
+    </section>
+
+    <section id="contact" class="wrap narrow">
+      <h2>Contact</h2>
+      <p>Want to talk about a project or an opportunity? Send me an email.</p>
+      <a class="btn" href="mailto:watson.b.parker@gmail.com">Email Benjamin</a>
+      <a class="btn ghost" href="https://github.com/parkerxdwatson">GitHub profile</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Copyright 2026 Benjamin Watson</div>
+  </footer>
+</body>
+</html>
