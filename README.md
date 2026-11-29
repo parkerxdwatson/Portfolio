@@ -2,7 +2,7 @@
 
 A responsive portfolio showcasing three projects, built with plain HTML and CSS.
 
-**Live site:** https://parkerxdwatson.github.io/portfolio/
+**Live site:** https://parkerxdwatson.github.io/Portfolio/
 **Repository:** https://github.com/parkerxdwatson/portfolio
 
 ## Projects
@@ -31,7 +31,7 @@ Open `index.html` in a browser. Pokémon Finder and Game Library need an interne
    ```
 3. On GitHub, open **Settings > Pages**.
 4. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose `main` and `/ (root)`, then **Save**.
-5. Wait one to two minutes. Your site appears at `https://parkerxdwatson.github.io/portfolio/`.
+5. Wait one to two minutes. Your site appears at `https://parkerxdwatson.github.io/Portfolio/`.
 6. Replace every `parkerxdwatson` in `index.html` and this README with your GitHub username, then commit and push.
 
 ### Alternatives
