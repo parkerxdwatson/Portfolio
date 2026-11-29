@@ -1,0 +1,5 @@
+body { background: #1b1b22; }
+.game-card { height: 100%; }
+.game-card .icon { font-size: 2rem; }
+.active-filter { background: #6f42c1; border-color: #6f42c1; color: #fff; }
+.saved { background: #198754; border-color: #198754; color: #fff; }
