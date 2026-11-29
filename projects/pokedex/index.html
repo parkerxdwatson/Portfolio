@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokémon Finder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e9eef3;
+      color: #14213d;
+      margin: 0;
+    }
+
+    header {
+      background: #14213d;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .controls {
+      margin-top: 15px;
+    }
+
+    input, select, button {
+      padding: 8px 12px;
+      font-size: 16px;
+      margin: 3px;
+    }
+
+    button {
+      background: #e4572e;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #b53c19;
+    }
+
+    #message {
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .error {
+      background: #ffd9d0;
+      color: #7a2a12;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    /* grid that fills the row with as many cards as fit */
+    #pokemonList {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid white;
+    }
+
+    .card:hover {
+      border-color: #e4572e;
+    }
+
+    .card img {
+      width: 120px;
+      height: 120px;
+    }
+
+    .card h3 {
+      text-transform: capitalize;
+      margin: 5px 0;
+    }
+
+    .type {
+      display: inline-block;
+      background: #dde4ec;
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-size: 13px;
+      margin: 2px;
+    }
+
+    #loadMore {
+      display: block;
+      margin: 20px auto;
+    }
+
+    /* dark overlay behind the popup, hidden until a card is clicked */
+    #popup {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    #popupBox {
+      background: white;
+      max-width: 400px;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-height: 85%;
+      overflow-y: auto;
+    }
+
+    #popupBox h2 {
+      text-transform: capitalize;
+    }
+  </style>
+</head>
+<body>
+<a href="../../index.html" style="position:fixed;right:16px;bottom:16px;z-index:9999;padding:8px 16px;border-radius:999px;background:#14213d;color:#fff;font:600 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35)">Back to portfolio</a>
+
+  <header>
+    <h1>Pokémon Finder</h1>
+    <p>Live data from the PokéAPI</p>
+
+    <div class="controls">
+      <input type="text" id="searchBox" placeholder="Search by name">
+      <button id="searchBtn">Search</button>
+      <select id="typeSelect">
+        <option value="">All types</option>
+      </select>
+      <button id="randomBtn">Random</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="message"></p>
+    <section id="pokemonList"></section>
+    <button id="loadMore">Load more</button>
+  </main>
+
+  <!-- popup for the details, filled in by openPopup() -->
+  <div id="popup">
+    <div id="popupBox"></div>
+  </div>
+
+  <script>
+
+    var API_URL = "https://pokeapi.co/api/v2";
+    var PER_PAGE = 20;
+
+    var allPokemon = [];   // the first 151, loaded once at the start
+    var currentList = [];  // whatever list we're showing right now (search, type, etc)
+    var shown = 0;         // how many from currentList are on screen
+
+    // grab the elements we need to use later
+    var listDiv = document.getElementById("pokemonList");
+    var message = document.getElementById("message");
+    var searchBox = document.getElementById("searchBox");
+    var typeSelect = document.getElementById("typeSelect");
+    var loadMoreBtn = document.getElementById("loadMore");
+    var popup = document.getElementById("popup");
+    var popupBox = document.getElementById("popupBox");
+
+    var types = ["fire", "water", "grass", "electric", "psychic", "ice",
+                 "dragon", "ghost", "bug", "normal", "poison", "ground",
+                 "rock", "fighting", "flying", "steel", "dark", "fairy"];
+
+    // fill the dropdown with the types
+    for (var i = 0; i < types.length; i++) {
+      typeSelect.innerHTML += "<option value='" + types[i] + "'>" + types[i] + "</option>";
+    }
+
+    // fetch from the API, but check localStorage first so we don't
+    // keep hitting the API for stuff we already have
+    async function getData(url) {
+      var saved = localStorage.getItem(url);
+      if (saved) {
+        return JSON.parse(saved);
+      }
+
+      var response = await fetch(url);
+      if (!response.ok) {
+        throw new Error("Request failed with status " + response.status);
+      }
+
+      var data = await response.json();
+
+      try {
+        localStorage.setItem(url, JSON.stringify(data));
+      } catch (e) {
+        // storage might be full, not a big deal so just skip it
+      }
+      return data;
+    }
+
+    function showError(text) {
+      message.className = "error";
+      message.textContent = text;
+    }
+
+    function showMessage(text) {
+      message.className = "";
+      message.textContent = text;
+    }
+
+    // loads the next 20 pokemon and adds their cards
+    async function showMore() {
+      var batch = currentList.slice(shown, shown + PER_PAGE);
+
+      // nothing left to show
+      if (batch.length === 0) {
+        loadMoreBtn.style.display = "none";
+        return;
+      }
+
+      showMessage("Loading...");
+
+      try {
+        for (var i = 0; i < batch.length; i++) {
+          var p = await getData(API_URL + "/pokemon/" + batch[i].name);
+          addCard(p);
+        }
+        shown = shown + batch.length;
+        showMessage("Showing " + shown + " of " + currentList.length);
+      } catch (error) {
+        showError("Could not load Pokémon. Check your internet and try again.");
+        console.log(error);
+      }
+
+      // hide the button once we've reached the end of the list
+      if (shown >= currentList.length) {
+        loadMoreBtn.style.display = "none";
+      } else {
+        loadMoreBtn.style.display = "block";
+      }
+    }
+
+    // builds one card and puts it on the page
+    function addCard(p) {
+      var typeHtml = "";
+      for (var i = 0; i < p.types.length; i++) {
+        typeHtml += "<span class='type'>" + p.types[i].type.name + "</span>";
+      }
+
+      var card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML =
+        "<img src='" + p.sprites.front_default + "' alt='" + p.name + "'>" +
+        "<h3>" + p.name + "</h3>" +
+        "<div>" + typeHtml + "</div>";
+
+      // clicking a card opens the details popup
+      card.onclick = function () {
+        openPopup(p);
+      };
+
+      listDiv.appendChild(card);
+    }
+
+    // clears the page and starts showing a new list from the top
+    function startList(list) {
+      currentList = list;
+      shown = 0;
+      listDiv.innerHTML = "";
+      showMore();
+    }
+
+    function openPopup(p) {
+      // one line per stat (hp, attack, etc)
+      var stats = "";
+      for (var i = 0; i < p.stats.length; i++) {
+        stats += "<p>" + p.stats[i].stat.name + ": " + p.stats[i].base_stat + "</p>";
+      }
+
+      // the API gives height in decimetres and weight in hectograms,
+      // so divide by 10 to get m and kg
+      popupBox.innerHTML =
+        "<h2>" + p.name + " (#" + p.id + ")</h2>" +
+        "<img src='" + p.sprites.front_default + "' width='150'>" +
+        "<p>Height: " + p.height / 10 + " m</p>" +
+        "<p>Weight: " + p.weight / 10 + " kg</p>" +
+        stats +
+        "<button onclick='closePopup()'>Close</button>";
+
+      popup.style.display = "block";
+    }
+
+    function closePopup() {
+      popup.style.display = "none";
+    }
+
+    // search button: filter the 151 by whatever was typed
+    document.getElementById("searchBtn").onclick = function () {
+      typeSelect.value = "";  // reset the dropdown so they don't clash
+      var text = searchBox.value.trim().toLowerCase();
+
+      var results = [];
+      for (var i = 0; i < allPokemon.length; i++) {
+        if (allPokemon[i].name.includes(text)) {
+          results.push(allPokemon[i]);
+        }
+      }
+
+      if (results.length === 0) {
+        listDiv.innerHTML = "";
+        loadMoreBtn.style.display = "none";
+        showError("No Pokémon found for \"" + text + "\".");
+      } else {
+        startList(results);
+      }
+    };
+
+    // when a type is picked, get all pokemon of that type
+    typeSelect.onchange = async function () {
+      searchBox.value = "";
+
+      // "All types" goes back to the full list
+      if (typeSelect.value === "") {
+        startList(allPokemon);
+        return;
+      }
+
+      try {
+        var data = await getData(API_URL + "/type/" + typeSelect.value);
+        var list = [];
+        for (var i = 0; i < data.pokemon.length; i++) {
+          list.push(data.pokemon[i].pokemon);
+        }
+        startList(list);
+      } catch (error) {
+        showError("Could not load that type. Try again.");
+        console.log(error);
+      }
+    };
+
+    // random button: pick a number from 1 to 151 and show that one
+    document.getElementById("randomBtn").onclick = async function () {
+      var randomNumber = Math.floor(Math.random() * 151) + 1;
+      try {
+        var p = await getData(API_URL + "/pokemon/" + randomNumber);
+        openPopup(p);
+      } catch (error) {
+        showError("Could not load a random Pokémon.");
+        console.log(error);
+      }
+    };
+
+    loadMoreBtn.onclick = showMore;
+
+    // clicking the dark background closes the popup too
+    popup.onclick = function (event) {
+      if (event.target === popup) {
+        closePopup();
+      }
+    };
+
+    // runs on page load: get the list of 151 and show the first batch
+    async function start() {
+      try {
+        var data = await getData(API_URL + "/pokemon?limit=151");
+        allPokemon = data.results;
+        startList(allPokemon);
+      } catch (error) {
+        showError("Could not connect to the PokéAPI. Check your internet and refresh.");
+        console.log(error);
+      }
+    }
+
+    start();
+  </script>
+</body>
+</html>
