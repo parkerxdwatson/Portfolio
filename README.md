@@ -15,7 +15,7 @@ A responsive portfolio showcasing three projects, built with plain HTML and CSS.
 
 ## Run locally
 
-Open `index.html` in a browser. Pokémon Finder and Game Library need an internet connection (API and Bootstrap CDN).
+Open `index.html` in a browser. Pokémon Finder and Game Library need an internet connection.
 
 ## Deploy with GitHub Pages
 
@@ -32,12 +32,6 @@ Open `index.html` in a browser. Pokémon Finder and Game Library need an interne
 3. On GitHub, open **Settings > Pages**.
 4. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose `main` and `/ (root)`, then **Save**.
 5. Wait one to two minutes. Your site appears at `https://parkerxdwatson.github.io/Portfolio/`.
-6. Replace every `parkerxdwatson` in `index.html` and this README with your GitHub username, then commit and push.
-
-### Alternatives
-
-- **Netlify:** Add new site > Import from Git > pick the repo. Leave the build command empty and set the publish directory to `/`.
-- **Vercel:** Add New Project > import the repo. Framework preset: Other. No build step is needed.
 
 ## Design notes
 
